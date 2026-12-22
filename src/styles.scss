@@ -20,47 +20,67 @@
   }
 }
 
-/* Micro-interacciones suaves de entrada (activadas solo en navegador) */
-.reveal-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  height: 2px;
+  width: 100%;
+  background-color: #022c22;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
 }
 
-.reveal-ready [data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.process-step.is-active {
+  border-color: #022c22;
+  box-shadow: 0 18px 45px -30px rgba(2, 44, 34, 0.35);
 }
 
-/* Entrada suave del hero al cargar */
-@keyframes heroFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.process-step.is-active .process-step-badge {
+  background-color: #022c22;
+  color: #ffffff;
+  border-color: #022c22;
 }
 
-.hero-enter {
-  animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Detalles 3D interactivos sutiles (solo desktop con cursor fino) */
+.tilt-perspective {
+  perspective: 1100px;
 }
 
-.hero-enter-delay-1 {
-  animation-delay: 80ms;
+[data-tilt] {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
-.hero-enter-delay-2 {
-  animation-delay: 160ms;
+[data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare-opacity, 0);
+  background: radial-gradient(
+    420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    var(--glare-color, rgba(255, 255, 255, 0.22)),
+    transparent 62%
+  );
+  transition: opacity 0.35s ease;
+  z-index: 2;
 }
 
-.hero-enter-delay-3 {
-  animation-delay: 240ms;
+.tilt-glare-dark::after {
+  --glare-color: rgba(52, 211, 153, 0.16);
+}
+
+.tilt-glare-soft::after {
+  --glare-color: rgba(255, 255, 255, 0.28);
+}
+
+.tilt-depth {
+  transform: translateZ(20px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -68,14 +88,11 @@
     scroll-behavior: auto;
   }
 
-  .reveal-ready [data-reveal],
-  .reveal-ready [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .scroll-progress-bar {
+    display: none;
   }
 
-  .hero-enter {
-    animation: none;
+  [data-tilt]::after {
+    display: none;
   }
 }
